@@ -19,18 +19,17 @@ PKG_MAINTAINER:=sbwml <admin@cooluc.com>
 PKG_LICENSE:=Apache-2.0
 PKG_LICENSE_FILES:=LICENSE
 
-PKG_BUILD_DEPENDS:=rust/host
 PKG_BUILD_PARALLEL:=1
 
 include $(INCLUDE_DIR)/package.mk
-include $(TOPDIR)/feeds/packages/lang/rust/rust-package.mk
+include $(INCLUDE_DIR)/rust-package.mk
 
 define Package/quickfile
 	SECTION:=net
 	CATEGORY:=Network
 	SUBMENU:=Web Servers/Proxies
 	TITLE:=Quick File Manager
-	DEPENDS:=$(RUST_ARCH_DEPENDS) +liblzma
+	DEPENDS:=$(RUST_PKG_DEPENDS) +liblzma
 	URL:=https://git.cooluc.com/sbwml/quickfile
 endef
 
