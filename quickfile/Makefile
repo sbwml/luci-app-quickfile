@@ -41,6 +41,13 @@ endef
 
 CARGO_PKG_VARS += QUICKFILE_VERSION=v$(PKG_VERSION)-r$(PKG_RELEASE)
 
+# The source tarball does not ship a vendor directory, while the core
+# rust-package.mk builds with --offline, so fetch the crates up front.
+define Build/Prepare
+	$(call Build/Prepare/Default)
+	cd $(PKG_BUILD_DIR) && $(CARGO_PKG_VARS) $(CARGO) fetch --locked
+endef
+
 define Package/quickfile/install
 	$(INSTALL_DIR) $(1)/usr/bin
 	$(INSTALL_BIN) $(PKG_INSTALL_DIR)/bin/quickfile $(1)/usr/bin/
