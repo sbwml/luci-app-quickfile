@@ -19,18 +19,17 @@ PKG_MAINTAINER:=sbwml <admin@cooluc.com>
 PKG_LICENSE:=Apache-2.0
 PKG_LICENSE_FILES:=LICENSE
 
-PKG_BUILD_DEPENDS:=rust/host
 PKG_BUILD_PARALLEL:=1
 
 include $(INCLUDE_DIR)/package.mk
-include $(TOPDIR)/feeds/packages/lang/rust/rust-package.mk
+include $(INCLUDE_DIR)/rust-package.mk
 
 define Package/quickfile
 	SECTION:=net
 	CATEGORY:=Network
 	SUBMENU:=Web Servers/Proxies
 	TITLE:=Quick File Manager
-	DEPENDS:=$(RUST_ARCH_DEPENDS) +liblzma
+	DEPENDS:=$(RUST_PKG_DEPENDS) +liblzma
 	URL:=https://git.cooluc.com/sbwml/quickfile
 endef
 
@@ -41,6 +40,13 @@ define Package/quickfile/description
 endef
 
 CARGO_PKG_VARS += QUICKFILE_VERSION=v$(PKG_VERSION)-r$(PKG_RELEASE)
+
+# The source tarball does not ship a vendor directory, while the core
+# rust-package.mk builds with --offline, so fetch the crates up front.
+define Build/Prepare
+	$(call Build/Prepare/Default)
+	cd $(PKG_BUILD_DIR) && $(CARGO_PKG_VARS) $(CARGO) fetch --locked
+endef
 
 define Package/quickfile/install
 	$(INSTALL_DIR) $(1)/usr/bin
